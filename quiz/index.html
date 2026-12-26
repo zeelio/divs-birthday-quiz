@@ -90,8 +90,18 @@ button{cursor:pointer;border:0;min-height:48px;border-radius:12px;touch-action:m
 .pod i{display:grid;place-items:center;font:400 clamp(34px,5vw,60px)/1 var(--slab);background:var(--gold);color:var(--ink);border-radius:14px 14px 0 0;margin-top:8px}
 .pod .p2 i{background:#e6e3e4}.pod .p3 i{background:#e09a5f}
 .list{overflow:auto;max-height:60vh;border-radius:12px}
-@media(max-width:820px){.lobby{grid-template-columns:1fr}.board li{font-size:17px;gap:8px;padding-right:12px}.board .r{width:32px}.board .s{min-width:58px}}
+@media(max-width:820px){.ans.many{grid-template-columns:repeat(3,minmax(0,1fr))}.lobby{grid-template-columns:1fr}.board li{font-size:17px;gap:8px;padding-right:12px}.board .r{width:32px}.board .s{min-width:58px}}
 
+.ans.many{grid-template-columns:repeat(4,minmax(0,1fr))}.many .an{min-height:clamp(54px,9.5vh,96px);padding:10px 18px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.big div{background:var(--gold);color:var(--ink);border-radius:14px;padding:12px 18px;font-weight:700;display:grid;align-content:start}
+.big strong{font:400 clamp(22px,2.4vw,34px)/1.15 var(--slab)}
+.th{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px}
+.th section{background:#fff;color:var(--ink);border-radius:14px;padding:14px 18px}
+.th h2{font:800 17px/1.3 Figtree,system-ui,sans-serif;color:#8a1230}
+.tw{font:400 24px/1.15 var(--slab);margin-bottom:8px}.tw small{display:block;font:700 15px/1.4 Figtree,system-ui,sans-serif}
+.th dl{margin:0}.th dl div{border-top:1px solid #e8d5da;padding:5px 0;line-height:1.25}
+.th dt{font-size:15px}.th dd{margin:0;font-weight:800}
 /* phone */
 .ph{flex:1;display:flex;flex-direction:column;gap:14px;padding:16px;width:100%;max-width:640px;margin:0 auto}
 .ph.mid{justify-content:center;align-items:center;text-align:center;gap:18px}
@@ -101,6 +111,7 @@ button{cursor:pointer;border:0;min-height:48px;border-radius:12px;touch-action:m
 .me1 span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ph .ans{flex:1;grid-auto-rows:1fr;max-height:62vh}
 .ph .an{flex-direction:column;justify-content:center;text-align:center;font-size:clamp(18px,5vw,26px);width:100%;padding:12px;gap:8px}
+.ph .ans.many{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none;gap:8px}.ph .many .an{min-height:54px;padding:8px;font-size:19px}
 .ph .an:active{transform:scale(.97)}
 .ph .ql{font-size:clamp(22px,6vw,32px);text-align:center}
 .good{background:#0a7266}.bad{background:#2c0610}
@@ -2468,6 +2479,32 @@ const QUESTIONS = [
   ["Disney","What is the name of the cowboy in Toy Story?","Woody",["Buzz","Andy","Rex","Woody"],"Tom Hanks does the voice.",""],
   ["Disney","What is the name of the fairy in Peter Pan?","Tinker Bell",["Tinker Bell","Wendy","Merryweather","Flora"],"She only talks in the sound of bells.",""]
 ];
+
+// Section 5: votes only, no points. [prompt, theme number, short label]
+const NAMES = ["Ankit J","Ankit P","Crinal","Divyesh","Fill","Ishika","Ivana","Jill","Jinal","Lucky","Vinei","Yash"];
+const THEMES = ["Trouble","Secrets and drama","Love and money","Everyday chaos"];
+const MOST_LIKELY = [
+  ["get arrested on a night out",0,"Arrested on a night out"],
+  ["have secretly stalked someone on Instagram",1,"Secret Instagram stalker"],
+  ["become a millionaire",2,"Future millionaire"],
+  ["accidentally send a screenshot to the person it's about",1,"Screenshot to the wrong person"],
+  ["go back to their ex",2,"Back with their ex"],
+  ["marry someone for their money",2,"Marries for money"],
+  ["get kicked out of a club",0,"Kicked out of a club"],
+  ["have screenshots of other people in their gallery",1,"Gallery full of screenshots"],
+  ["spend their entire salary in one weekend",2,"Salary gone in a weekend"],
+  ["cause drama and pretend they're innocent",1,"“Innocent” drama starter"],
+  ["Who swears the most?",0,"Swears the most"],
+  ["Who drives the most recklessly?",0,"Most reckless driver"],
+  ["lose their licence",0,"Loses their licence"],
+  ["miss their holiday flight",3,"Misses the holiday flight"],
+  ["cry after two drinks",3,"Cries after two drinks"],
+  ["know everyone's business but reveal nothing about their own",1,"Knows everyone's business"],
+  ["Who has the most embarrassing search history?",3,"Embarrassing search history"],
+  ["quit their job on impulse",3,"Quits on impulse"],
+  ["spend an hour getting the perfect Instagram photo",3,"An hour for one photo"],
+  ["end up on Love Island",2,"Ends up on Love Island"]
+];
 </script>
 <script>
 {
@@ -2553,6 +2590,22 @@ function board(el, rows, meId) {
     <span class="mv">${p.was && p.was !== i + 1 ? (p.was > i + 1 ? '▲ ' + (p.was - i - 1) : '▼ ' + (i + 1 - p.was)) : ''}</span><span class="g">${p.gain ? '+' + fmt(p.gain) : ''}</span><span class="s">${fmt(p.score)}</span></li>`).join('');
   setTimeout(() => [...el.children].forEach((li, i) => li.style.top = i * ROW + 'px'), 350);
 }
+const tops = n => { const m = Math.max(0, ...n); return m ? n.flatMap((x, i) => x === m ? [i] : []) : []; };
+const names = w => { const a = w.map(i => NAMES[i]); return a.length > 3 ? `${a.length}-way tie` : a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a[0] || 'No votes'; };
+const votes = n => n + (n === 1 ? ' vote' : ' votes');
+const said = n => { const w = tops(n); return w.length ? `${names(w)} ${w.length > 3 ? 'with' : w.length > 1 ? 'tie with' : 'gets the most, with'} ${votes(n[w[0]])}${w.length > 1 ? ' each' : ''}.` : 'Nobody voted.'; };
+// res[i] holds the vote count per name for prompt i.
+function verdicts(res) {
+  const sum = l => NAMES.map((_, i) => l.reduce((a, n) => a + (n?.[i] || 0), 0)), all = sum(res), top = tops(all);
+  const done = res.map((n, i) => n && { i, w: tops(n), m: Math.max(...n), t: n.reduce((a, b) => a + b, 0) }).filter(x => x && x.t);
+  const sure = done.filter(x => x.w.length === 1).sort((a, b) => b.m / b.t - a.m / a.t || b.m - a.m)[0];
+  const titles = tops(NAMES.map((_, i) => done.filter(x => x.w.length === 1 && x.w[0] === i).length));
+  const big = [['Most chosen overall', names(top), top.length ? votes(all[top[0]]) + (top.length > 1 ? ' each' : '') : ''],
+    titles.length && ['Won the most categories', names(titles), ''], sure && ['Clearest verdict', names(sure.w), `${MOST_LIKELY[sure.i][2]}, ${Math.round(sure.m / sure.t * 100)}% of votes`]].filter(Boolean);
+  return `<div class="big">${big.map(b => `<div><span>${esc(b[0])}</span><strong>${esc(b[1])}</strong><span>${esc(b[2])}</span></div>`).join('')}</div>
+  <div class="th">${THEMES.map((t, k) => { const ix = MOST_LIKELY.map((m, i) => i).filter(i => MOST_LIKELY[i][1] === k), n = sum(ix.map(i => res[i])), w = tops(n);
+    return `<section><h2>${esc(t)}</h2><p class="tw">${esc(names(w))}${w.length ? `<small>${votes(n[w[0]])}${w.length > 1 ? ' each' : ''}</small>` : ''}</p><dl>${ix.map(i => `<div><dt>${esc(MOST_LIKELY[i][2])}</dt><dd>${esc(names(tops(res[i] || [])))}</dd></div>`).join('')}</dl></section>`; }).join('')}</div>`;
+}
 const podium = t => { const s = [[1, 150, 'p2'], [0, 210, 'p1'], [2, 105, 'p3']];
   return `<div class="pod">${s.map(([i, h, c]) => t[i] ? `<div class="${c}">${avatar(t[i].av, 72)}${esc(t[i].name)}<br>${fmt(t[i].score)}<i style="height:${h}px">${t[i].rank}</i></div>` : '<div></div>').join('')}</div>`; };
 function confetti() {
@@ -2609,22 +2662,24 @@ function play(code, name, av) {
     const p = S.p[me], k = [S.s, S.ph, S.qi].join('/');
     if (S.ph === 'ask' && S.done.includes(me) && pick === null) pick = -1;
     if (k === key) return; key = k;
-    app.className = S.ph === 'reveal' ? (p[5] ? 'good' : 'bad') : '';
+    app.className = S.ph === 'reveal' && !S.v ? (p[5] ? 'good' : 'bad') : '';
     if (S.ph === 'lobby') { app.innerHTML = head(p) + `<main class="ph mid">${avatar(p[1], 130)}<h1>You're in!</h1><p>Look for ${esc(p[0])} on the big screen. The quiz starts soon.</p></main>`; }
-    if (S.ph === 'round') app.innerHTML = head(p) + `<main class="ph mid"><span class="cat">Next section</span><h1>${esc(S.cat)}</h1><p>Starting soon.</p></main>`;
-    if (S.ph === 'ready') { pick = null; app.innerHTML = head(p) + `<main class="ph mid"><span class="cat">${esc(S.cat)}</span><h1>Question ${S.qi + 1}</h1><p>Get ready. Faster answers score more.</p></main>`; }
+    if (S.ph === 'round') app.innerHTML = head(p) + `<main class="ph mid"><span class="cat">Next section</span><h1>${esc(S.cat)}</h1><p>${S.v ? 'Vote for a friend. No points, no right answers.' : 'Starting soon.'}</p></main>`;
+    if (S.ph === 'ready') { pick = null; app.innerHTML = head(p) + `<main class="ph mid"><span class="cat">${esc(S.cat)}</span><h1>${esc(S.num.replace(/ of.*/, ''))}</h1><p>${S.v ? 'No points, just vote.' : 'Get ready. Faster answers score more.'}</p></main>`; }
     if (S.ph === 'ask') { shown = now(); dead = shown + S.left; if (pick !== null) return locked();
-      app.innerHTML = head(p) + `<main class="ph"><div class="time"><i id="tb"></i></div><h2 class="ql">${emo(S.e)}${esc(S.q)}</h2><div class="ans">${S.opts.map((o, i) => `<button class="an k${i}" data-i="${i}">${icon(i)}${esc(o)}</button>`).join('')}</div></main>`;
+      app.innerHTML = head(p) + `<main class="ph"><div class="time"><i id="tb"></i></div><h2 class="ql">${emo(S.e)}${esc(S.q)}</h2><div class="ans ${S.v ? 'many' : ''}">${S.opts.map((o, i) => `<button class="an k${i % 4}" data-i="${i}">${S.v ? '' : icon(i)}${esc(o)}</button>`).join('')}</div></main>`;
       const spent = S.tot - S.left;
       app.querySelectorAll('.an').forEach(b => b.onclick = () => { if (pick !== null) return; pick = { q: S.qi, c: +b.dataset.i, ms: Math.round(spent + now() - shown) }; try { navigator.vibrate(30); } catch {} push(); locked(); }); }
-    if (S.ph === 'reveal') app.innerHTML = head(p) + `<main class="ph mid"><h1>${p[5] ? 'Correct!' : p[6] < 0 ? "Time's up" : 'Not this time'}</h1>${p[5] ? `<div class="pts">+${fmt(p[4])}</div>` : `<p>The answer was <b>${esc(S.opts[S.c])}</b>.</p>`}<p>You're <b>${nth(p[3])}</b> of ${Object.keys(S.p).length}.</p></main>`;
+    if (S.ph === 'insights') app.innerHTML = head(p) + `<main class="ph"><h1 style="font-size:32px;text-align:center">The verdicts</h1>${verdicts(S.res)}</main>`;
+    if (S.ph === 'reveal' && S.v) app.innerHTML = head(p) + `<main class="ph mid"><p>${esc(S.q)}</p><h1>${esc(names(tops(S.tal)))}</h1><p>${esc(said(S.tal))}</p><p>${p[6] < 0 ? "You didn't vote." : `You picked <b>${esc(S.opts[p[6]])}</b>.`}</p></main>`;
+    else if (S.ph === 'reveal') app.innerHTML = head(p) + `<main class="ph mid"><h1>${p[5] ? 'Correct!' : p[6] < 0 ? "Time's up" : 'Not this time'}</h1>${p[5] ? `<div class="pts">+${fmt(p[4])}</div>` : `<p>The answer was <b>${esc(S.opts[S.c])}</b>.</p>`}<p>${S.hush ? 'Scores are locked in. The winner is revealed at the end.' : `You're <b>${nth(p[3])}</b> of ${Object.keys(S.p).length}.`}</p></main>`;
     if (S.ph === 'board' || S.ph === 'final') { const rows = ranked(S.p);
       app.innerHTML = head(p) + `<main class="ph"><h1 style="font-size:32px;text-align:center">${S.ph === 'final' ? (p[3] === 1 ? 'You won the quiz!' : 'You finished ' + nth(p[3])) : "You're " + nth(p[3])}</h1><ol class="board" id="bd"></ol></main>`;
       board($('#bd'), rows, me); const mine = $('#bd .me'); if (mine) setTimeout(() => mine.scrollIntoView({ block: 'center', behavior: 'smooth' }), 1200);
       if (S.ph === 'final' && p[3] <= 3) confetti(); }
     scrollTo(0, 0);
   }
-  const locked = () => { app.innerHTML = head(S.p[me]) + `<main class="ph mid">${pick && pick.c >= 0 ? `<div class="an k${pick.c}">${icon(pick.c)}${esc(S.opts[pick.c])}</div>` : ''}<h1>Locked in</h1><p>Waiting for everyone else.</p></main>`; };
+  const locked = () => { app.innerHTML = head(S.p[me]) + `<main class="ph mid">${pick && pick.c >= 0 ? `<div class="an k${pick.c % 4}">${S.v ? '' : icon(pick.c)}${esc(S.opts[pick.c])}</div>` : ''}<h1>Locked in</h1><p>Waiting for everyone else.</p></main>`; };
   const push = () => pick && pick.c >= 0 && send('up', { t: 'a', id: me, ...pick });
   const iv = setInterval(() => {
     if (S && S.ph === 'ask') { const b = $('#tb'); if (b) b.style.transform = `scaleX(${Math.max(0, (dead - now()) / S.tot)})`;
@@ -2647,6 +2702,10 @@ function host(saved) {
   const send = connect(G.code, 'up', hear, () => cast());
   const Q = () => G.list[G.qi] || { cat: '', q: '', opts: [], c: 0, fact: '' };
   const order = () => Object.entries(G.P).sort((a, b) => b[1].score - a[1].score || a[1].t - b[1].t || a[0].localeCompare(b[0]));
+  const scored = () => G.list.filter(q => !q.vote).length;
+  const num = () => Q().vote ? `Vote ${G.qi + 1 - scored()} of ${G.list.length - scored()}` : `Question ${G.qi + 1} of ${scored()}`;
+  const tally = () => { const n = Q().opts.map(() => 0); Object.values(G.P).forEach(p => p.a && n[p.a.c]++); return n; };
+  const wins = () => Q().vote ? tops(tally()) : [Q().c];
   const left = () => Math.max(0, G.sec * 1000 - (now() - t0));
   const save = () => { G.at = Date.now(); store.set('game', G); };
   function cast() {
@@ -2655,7 +2714,7 @@ function host(saved) {
       p[id] = [x.name, x.av, x.score, r, show ? x.gain : 0, show && x.a && x.a.c === q.c ? 1 : 0, show && x.a ? x.a.c : -1, show ? x.was : 0]; });
     G.n++;
     send('down', { s: G.s, n: G.n, at: Date.now(), ph: G.ph, qi: G.qi, qn: G.list.length, cat: q.cat, q: ['lobby', 'round', 'ready'].includes(G.ph) ? '' : q.q, e: G.ph === 'ask' || show ? q.e || '' : '', opts: G.ph === 'ask' || show ? q.opts : [],
-      left: Math.round(left()), tot: G.sec * 1000, done: G.ph === 'ask' ? Object.keys(G.P).filter(i => G.P[i].a) : [], c: show ? q.c : -1, p, out: G.out });
+      left: Math.round(left()), tot: G.sec * 1000, done: G.ph === 'ask' ? Object.keys(G.P).filter(i => G.P[i].a) : [], c: show ? q.c : -1, v: q.vote || 0, num: G.list.length ? num() : '', hush: hush() ? 1 : 0, tal: show && q.vote ? tally() : [], res: G.ph === 'insights' ? G.res : [], p, out: G.out });
   }
   function hear(m) {
     const id = String(m.id || '').slice(0, 12); if (!/^[a-z0-9]{4,12}$/.test(id) || G.out.includes(id)) return;
@@ -2667,7 +2726,7 @@ function host(saved) {
   }
   function add(id, name, av, bot) { G.P[id] = { name, av, score: 0, t: 0, gain: 0, a: null, was: 0, bot }; if (G.ph === 'lobby') { crowd(); beep(520 + Math.random() * 300); } save(); }
   function answer(id, m) {
-    const p = G.P[id]; dirty ||= now(); if (G.ph !== 'ask' || p.a || m.q !== G.qi || ![0, 1, 2, 3].includes(m.c)) return;
+    const p = G.P[id]; dirty ||= now(); if (G.ph !== 'ask' || p.a || m.q !== G.qi || !Number.isInteger(m.c) || m.c < 0 || m.c >= Q().opts.length) return;
     // The phone times itself, so a slow connection costs nothing; the presenter's clock limits what it can claim.
     const mine = now() - t0, ms = Math.max(mine - 3000, Math.min(mine, Math.max(0, Number(m.ms) || 0)));
     p.a = { c: m.c, ms: Math.max(0, ms) }; beep(700, .05); count();
@@ -2676,15 +2735,18 @@ function host(saved) {
   const go = ph => { G.ph = ph; sure = 0; draw(); cast(); save(); };
 
   function start() {
-    G.list = QUESTIONS.map(([cat, q, a, opts, fact, e]) => ({ cat, q, e, opts, c: opts.indexOf(a), fact }));
+    G.list = QUESTIONS.map(([cat, q, a, opts, fact, e]) => ({ cat, q, e, opts, c: opts.indexOf(a), fact }))
+      .concat(MOST_LIKELY.map(t => ({ cat: "Who's most likely to…", q: t[0].startsWith('Who ') ? t[0] : `Who's most likely to ${t[0]}?`, e: '', opts: NAMES, c: -1, fact: '', vote: 1 })));
+    G.res = [];
     Object.values(G.P).forEach(p => Object.assign(p, { score: 0, t: 0, gain: 0, a: null, was: 0 })); G.qi = -1; nextQ();
   }
   function nextQ() { G.qi++; const o = order(); o.forEach(([, p], i) => { p.was = G.qi ? i + 1 : 0; p.a = null; p.gain = 0; }); tune(392, 494);
     if (!G.qi || Q().cat !== G.list[G.qi - 1].cat) go('round'); else ready(); }
   const ready = () => { readyAt = now(); go('ready'); };
   const cats = () => [...new Set(G.list.map(q => q.cat))];
-  function ask() { t0 = now(); tick = -1; Object.values(G.P).forEach(p => { if (p.bot) p.plan = [900 + Math.random() * Math.min(9000, G.sec * 700), Math.random() < .6 ? Q().c : Math.floor(Math.random() * 4)]; }); go('ask'); }
+  function ask() { t0 = now(); tick = -1; Object.values(G.P).forEach(p => { if (p.bot) p.plan = [900 + Math.random() * Math.min(9000, G.sec * 700), !Q().vote && Math.random() < .6 ? Q().c : Math.floor(Math.random() ** 1.6 * Q().opts.length)]; }); go('ask'); }
   function reveal() {
+    if (Q().vote) { G.res[G.qi - scored()] = tally(); tune(523, 659); return go('reveal'); }
     const c = Q().c; Object.values(G.P).forEach(p => { p.gain = p.a && p.a.c === c ? Math.round(1000 - 500 * Math.min(1, p.a.ms / (G.sec * 1000))) : 0; p.score += p.gain; p.t += p.a ? p.a.ms : G.sec * 1000; });
     tune(523, 659, 784); go('reveal');
   }
@@ -2693,14 +2755,18 @@ function host(saved) {
     else if (G.ph === 'round') ready();
     else if (G.ph === 'ready') ask();
     else if (G.ph === 'ask') reveal();
-    else if (G.ph === 'reveal') go(G.qi + 1 < G.list.length ? 'board' : 'final');
+    else if (G.ph === 'reveal') { const nx = G.list[G.qi + 1]; if (Q().vote) nx ? nextQ() : go('insights'); else if (!nx) go('final'); else if (nx.vote) nextQ(); else go('board'); }
+    else if (G.ph === 'insights') go('final');
     else if (G.ph === 'board') nextQ();
     if (G.ph === 'final') { tune(523, 659, 784, 1047, 784, 1047); confetti(); }
   }
-  const NEXT = { round: 'Start this section', ready: 'Show answers now', ask: 'End question', reveal: 'Next: scoreboard', board: 'Next question' };
-  const bar = () => `<header class="bar"><b>${G.ph === 'final' ? 'Final result' : G.ph === 'round' ? `Section ${cats().indexOf(Q().cat) + 1} of ${cats().length}` : `Question ${G.qi + 1} of ${G.list.length}`}</b><span>Join with code <b>${G.code}</b></span><span class="sp"></span><button class="quiet" id="mu"></button>${G.ph === 'final' ? '' : `<button class="quiet" id="qt">End quiz</button>`}${NEXT[G.ph] ? `<button class="go" id="nx">${G.ph === 'reveal' && G.qi + 1 >= G.list.length ? 'Show the winner' : NEXT[G.ph]}</button>` : ''}</header>`;
-  const answers = show => { const n = [0, 0, 0, 0]; Object.values(G.P).forEach(p => p.a && n[p.a.c]++);
-    return `<div class="ans">${Q().opts.map((o, i) => `<div class="an k${i} ${show ? (i === Q().c ? 'yes' : 'no') : ''}">${icon(i)}<span>${esc(o)}</span>${show ? `<span class="n">${n[i]}</span>` : ''}</div>`).join('')}</div>`; };
+  // The last scored question hides the standings, so the winner stays a surprise until the end.
+  const hush = () => G.ph === 'reveal' && !Q().vote && G.list[G.qi + 1]?.vote;
+  const label = () => { const nx = G.list[G.qi + 1]; return G.ph === 'reveal' ? (Q().vote ? (nx ? 'Next vote' : 'See the verdicts') : !nx ? 'Show the winner' : nx.vote ? 'Next section' : 'Next: scoreboard') : G.ph === 'ask' && Q().vote ? 'End vote' : G.ph === 'ready' && Q().vote ? 'Show names now' : NEXT[G.ph]; };
+  const NEXT = { insights: 'Show the quiz winner', round: 'Start this section', ready: 'Show answers now', ask: 'End question', reveal: 'Next: scoreboard', board: 'Next question' };
+  const bar = () => `<header class="bar"><b>${G.ph === 'final' ? 'Quiz winner' : G.ph === 'insights' ? 'The verdicts' : G.ph === 'round' ? `Section ${cats().indexOf(Q().cat) + 1} of ${cats().length}` : num()}</b><span>Join with code <b>${G.code}</b></span><span class="sp"></span><button class="quiet" id="mu"></button>${G.ph === 'final' || G.ph === 'insights' ? '' : `<button class="quiet" id="qt">End quiz</button>`}${NEXT[G.ph] ? `<button class="go" id="nx">${label()}</button>` : ''}</header>`;
+  const answers = show => { const n = tally(), w = wins(), v = Q().vote;
+    return `<div class="ans ${v ? 'many' : ''}">${Q().opts.map((o, i) => `<div class="an k${i % 4} ${show ? (w.includes(i) ? 'yes' : 'no') : ''}">${v ? '' : icon(i)}<span>${esc(o)}</span>${show ? `<span class="n">${n[i]}</span>` : ''}</div>`).join('')}</div>`; };
   function draw() {
     const q = Q(); app.className = '';
     if (G.ph === 'lobby') {
@@ -2714,17 +2780,18 @@ function host(saved) {
       $('#bt').onclick = () => { const N = ['Dave', 'Priya', 'Quizzy Rascal', 'Nan', 'Big Kev', 'Aisha', 'Les Quizerables', 'Tom', 'Mei', 'Agatha Quiztie'].filter(n => !Object.values(G.P).some(p => p.name === n)); N.slice(0, 5).forEach(n => add('bot' + rnd(6, 'abcdefghijk'), n, Math.floor(Math.random() * 512), true)); cast(); };
       crowd();
     }
-    if (G.ph === 'round') app.innerHTML = bar() + `<main class="stage" style="justify-content:center;text-align:center"><span class="cat">Section ${cats().indexOf(q.cat) + 1}</span><h1 style="font-size:clamp(40px,7vw,100px)">${esc(q.cat)}</h1><p class="fact">${G.list.filter(x => x.cat === q.cat).length} questions</p></main>`;
+    if (G.ph === 'round') app.innerHTML = bar() + `<main class="stage" style="justify-content:center;text-align:center"><span class="cat">Section ${cats().indexOf(q.cat) + 1}</span><h1 style="font-size:clamp(40px,7vw,100px)">${esc(q.cat)}</h1><p class="fact">${G.list.filter(x => x.cat === q.cat).length} ${q.vote ? 'votes. No points and no right answers. The quiz winner is revealed at the end.' : 'questions'}</p></main>`;
     if (G.ph === 'ready') app.innerHTML = bar() + `<main class="stage"><span class="cat">${esc(q.cat)}</span><h1 class="q">${emo(q.e)}${esc(q.q)}</h1><div class="time"><i id="tb"></i></div></main>`;
     if (G.ph === 'ask') { app.innerHTML = bar() + `<main class="stage"><h1 class="q">${emo(q.e)}${esc(q.q)}</h1><div class="meta"><span class="slab" id="tn"></span><span id="ac"></span></div><div class="time"><i id="tb"></i></div>${answers()}</main>`; count(); }
-    if (G.ph === 'reveal') app.innerHTML = bar() + `<main class="stage"><h1 class="q">${emo(q.e)}${esc(q.q)}</h1><p class="fact">${esc(q.fact)}</p>${answers(1)}</main>`;
+    if (G.ph === 'reveal') app.innerHTML = bar() + `<main class="stage"><h1 class="q">${emo(q.e)}${esc(q.q)}</h1><p class="fact">${esc(q.vote ? said(tally()) : q.fact)}</p>${answers(1)}</main>`;
     if (G.ph === 'board') { cast(); app.innerHTML = bar() + `<main class="stage" style="max-width:1000px"><h1 style="font-size:clamp(30px,4vw,48px)">Scoreboard</h1><ol class="board" id="bd"></ol></main>`; board($('#bd'), rows()); }
+    if (G.ph === 'insights') app.innerHTML = bar() + `<main class="stage">${verdicts(G.res)}</main>`;
     if (G.ph === 'final') { cast(); const r = rows(); app.innerHTML = bar() + `<main class="stage">${podium(r)}<div class="opts" style="justify-content:center"><button class="go" id="ag">Play again, same players</button><button class="quiet" id="nw">New game</button></div><div class="list" style="max-width:1000px;width:100%;margin:0 auto"><ol class="board" id="bd"></ol></div></main>`;
       board($('#bd'), r.map(x => ({ ...x, was: 0, gain: 0 })));
       $('#ag').onclick = () => { G.qi = -1; G.list = []; Object.values(G.P).forEach(p => Object.assign(p, { score: 0, t: 0, gain: 0, a: null, was: 0 })); go('lobby'); };
       $('#nw').onclick = () => { store.del('game'); clearInterval(iv); removeEventListener('keydown', keys); host(); }; }
     if ($('#nx')) $('#nx').onclick = next;
-    if ($('#qt')) $('#qt').onclick = e => { if (!sure) { sure = 1; e.target.textContent = 'Sure? End it'; } else { go('final'); } };
+    if ($('#qt')) $('#qt').onclick = e => { if (!sure) { sure = 1; e.target.textContent = 'Sure? End it'; } else { go(G.res?.length ? 'insights' : 'final'); } };
     const m = $('#mu'), mt = () => m.textContent = mute ? 'Sound off' : 'Sound on'; if (m) { mt(); m.onclick = () => { mute = !mute; store.set('mute', mute); mt(); }; }
     scrollTo(0, 0);
   }
