@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Big Pub Quiz</title>
-<meta name="description" content="A live pub quiz. Join on your phone, answer fast, climb the scoreboard.">
+<title>Div's Birthday Quiz</title>
+<meta name="description" content="A live birthday quiz. Join on your phone, answer fast, climb the scoreboard.">
 <meta name="theme-color" content="#5c1024">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%235c1024'/%3E%3Cpath d='M8 9h13l-1 18H9z' fill='%23ffc233'/%3E%3Cpath d='M7 6h15v5H7z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2581,7 +2581,7 @@ function home(msg) {
   const code = /^#[a-z]{4}$/i.test(location.hash) && location.hash.toLowerCase() !== '#host' ? location.hash.slice(1).toUpperCase() : '';
   let av = store.get('av') ?? Math.floor(Math.random() * 512);
   const saved = store.get('game');
-  app.innerHTML = `<main class="home"><div class="pic">${PUB}</div><form class="form" id="jf"><h1>The Big Pub Quiz</h1>
+  app.innerHTML = `<main class="home"><div class="pic">${PUB}</div><form class="form" id="jf"><h1>Div's Birthday Quiz</h1>
     <label ${code ? 'hidden' : ''}>Game code<input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" value="${esc(code)}" placeholder="ABCD"></label>
     <label>Your name<input id="name" maxlength="16" autocomplete="nickname" value="${esc(store.get('name') || '')}" placeholder="Name or team"></label>
     <div class="who"><span id="face">${avatar(av, 72)}</span><button type="button" class="quiet" id="re">Change character</button></div>
@@ -2718,7 +2718,7 @@ function host(saved) {
     if (G.ph === 'lobby') {
       const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
       app.innerHTML = `<main class="stage"><div class="lobby"><div class="mat">${qr.createSvgTag({ scalable: true, margin: 1 })}<p>Scan to join, or open</p><p class="u">${esc(url.replace(/^https?:\/\//, '').replace(/#.*/, ''))}</p><p>and type</p><div class="c">${G.code}</div></div>
-        <div class="col"><h1 style="font-size:clamp(34px,4.6vw,60px)">The Big Pub Quiz</h1>
+        <div class="col"><h1 style="font-size:clamp(34px,4.6vw,60px)">Div's Birthday Quiz</h1>
         <div class="opts"><label>Questions<select id="ln">${[5, 10, 15, 20, 30, 48].map(n => `<option ${n === G.len ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label>Seconds to answer<select id="sc">${[10, 15, 20, 30].map(n => `<option ${n === G.sec ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
         <button class="go" id="nx">Start quiz</button><button class="quiet" id="bt">Add test players</button><button class="quiet" id="mu"></button></div>
         <h2 id="ct" style="font-size:26px"></h2><div class="crowd" id="cr"></div></div></div></main>`;
