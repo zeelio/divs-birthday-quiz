@@ -73,6 +73,7 @@ button{cursor:pointer;border:0;min-height:48px;border-radius:12px;touch-action:m
 .k0{background:var(--a)}.k1{background:var(--b)}.k2{background:var(--c)}.k3{background:var(--d)}
 .an.no{opacity:.38}.an.yes{outline:6px solid var(--gold);outline-offset:-2px}
 .fact{text-align:center;font-size:clamp(18px,1.8vw,24px);color:var(--soft)}
+.emo{display:block;font:400 2.1em/1.25 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;letter-spacing:.08em}
 /* scoreboard */
 .board{position:relative;list-style:none;margin:0;padding:0}
 .board li{position:absolute;left:0;right:0;height:50px;display:flex;align-items:center;gap:12px;padding:0 16px 0 6px;border-radius:12px;background:var(--lift);font-weight:800;font-size:20px;transition:top .9s cubic-bezier(.3,1.2,.5,1)}
@@ -2423,63 +2424,85 @@ var qrcode = function() {
     return qrcode;
 }));
 </script>
-<script>// [category, question, right answer, [three wrong answers], fun fact]
+<script>// [category, question, right answer, [three wrong answers], fun fact, emojis (optional)]
 const QUESTIONS = [
+  ["Emoji movies","Which film is this?","The Lion King",["The Jungle Book","Madagascar","Tarzan"],"Simba means \u201clion\u201d in Swahili.","🦁👑"],
+  ["Emoji movies","Which film is this?","Titanic",["Jaws","Frozen","Cast Away"],"It won 11 Oscars.","🚢🧊💔"],
+  ["Emoji movies","Which film is this?","Frozen",["Ice Age","Home Alone","The Snowman"],"The snowman is called Olaf.","❄️👸⛄"],
+  ["Emoji movies","Which film is this?","Finding Nemo",["The Little Mermaid","Shark Tale","Moana"],"Nemo is a clownfish.","🔍🐠"],
+  ["Emoji movies","Which film is this?","Ghostbusters",["Casper","Scream","The Addams Family"],"The first film came out in 1984.","👻🚫"],
+  ["Emoji movies","Which film is this?","Jurassic Park",["King Kong","Godzilla","Jumanji"],"Steven Spielberg directed it.","🦖🏞️"],
+  ["Emoji movies","Which film series is this?","Harry Potter",["Twilight","The Hunger Games","Star Wars"],"Harry's owl is called Hedwig.","⚡👓🦉"],
+
+  ["Emoji songs","Which song is this?","Dancing Queen",["Killer Queen","Royals","Shake It Off"],"It's by ABBA, from 1976.","💃👸"],
+  ["Emoji songs","Which song is this?","Baby Shark",["Under the Sea","Baby One More Time","Octopus's Garden"],"It was the first YouTube video to reach 10 billion views.","👶🦈"],
+  ["Emoji songs","Which song is this?","Purple Rain",["Yellow","Blue Suede Shoes","Umbrella"],"It's by Prince, from 1984.","💜🌧️"],
+  ["Emoji songs","Which song is this?","Eye of the Tiger",["Roar","The Lion Sleeps Tonight","Black Cat"],"Survivor recorded it for Rocky III.","👁️🐯"],
+  ["Emoji songs","Which song is this?","Yellow Submarine",["Rock the Boat","Sailing","Yellow"],"Ringo sang lead on this Beatles hit.","💛🌊🚢"],
+  ["Emoji songs","Which song is this?","Rocket Man",["Space Oddity","Starman","Walking on the Moon"],"It's by Elton John, from 1972.","🚀👨"],
+
+  ["Emoji mix","Which food is this?","Hot dog",["Burger","Kebab","Curry"],"It's a sausage in a long soft bun.","🔥🐶"],
+  ["Emoji mix","Which food is this?","Shepherd's pie",["Fish pie","Apple crumble","Sunday roast"],"Made with lamb. With beef, it's cottage pie.","👨🐑🥧"],
+  ["Emoji mix","Which saying is this?","Raining cats and dogs",["Let sleeping dogs lie","Every cloud has a silver lining","Curiosity killed the cat"],"It just means it's pouring.","🌧️🐱🐶"],
+  ["Emoji mix","Which saying is this?","Piece of cake",["Icing on the cake","Too many cooks","Bun in the oven"],"It means something is really easy.","☝️🍰"],
+  ["Emoji mix","Which city is this?","Paris",["Rome","London","New York"],"The Eiffel Tower opened in 1889.","🗼🥐🎨"],
+  ["Emoji mix","Which country is this?","Australia",["Brazil","South Africa","Spain"],"It has more kangaroos than people, by most estimates.","🦘🐨🏄"],
+
+  ["General knowledge","How many legs does a spider have?","Eight",["Six","Ten","Four"],"Insects have six, so a spider isn't an insect."],
   ["General knowledge","How many hearts does an octopus have?","Three",["One","Two","Eight"],"Two pump blood to the gills and one serves the rest of the body."],
-  ["General knowledge","What colour is a polar bear's skin?","Black",["White","Pink","Grey"],"The fur looks white, but each hair is actually see-through."],
   ["General knowledge","What is Scotland's national animal?","Unicorn",["Red deer","Golden eagle","Highland cow"],"It has been a Scottish royal symbol for centuries."],
-  ["General knowledge","What is a group of flamingos called?","A flamboyance",["A parade","A blush","A tango"],"They get their pink colour from what they eat."],
-  ["General knowledge","Which planet takes longer to spin once than to orbit the Sun?","Venus",["Mars","Jupiter","Mercury"],"One spin takes about 243 Earth days, one orbit about 225."],
-  ["General knowledge","Botanically speaking, which of these is a berry?","Banana",["Strawberry","Raspberry","Blackberry"],"Strawberries, raspberries and blackberries don't count as true berries."],
+  ["General knowledge","Which is the biggest planet in our solar system?","Jupiter",["Saturn","Earth","Mars"],"More than 1,000 Earths would fit inside."],
+  ["General knowledge","What is the tallest animal in the world?","Giraffe",["Elephant","Ostrich","Camel"],"Even a newborn is about 1.8 metres tall."],
+  ["General knowledge","What is a baby kangaroo called?","Joey",["Cub","Kit","Pup"],"It's about the size of a jelly bean when born."],
 
-  ["Marvel","What is the name of Thor's famous hammer?","Mjolnir",["Stormbreaker","Gungnir","Excalibur"],"Stormbreaker is the axe he gets in Infinity War."],
-  ["Marvel","What metal is Captain America's shield best known for containing?","Vibranium",["Adamantium","Titanium","Uru"],"Wakanda is the world's great source of it."],
+  ["Marvel","What is the name of Thor's famous hammer?","Mjolnir",["Stormbreaker","Excalibur","Thunderfist"],"Stormbreaker is the axe he gets in Infinity War."],
+  ["Marvel","What is Iron Man's real name?","Tony Stark",["Bruce Banner","Steve Rogers","Clark Kent"],"Robert Downey Jr. first played him in 2008."],
+  ["Marvel","What colour is the Hulk?","Green",["Blue","Red","Purple"],"He was grey in his very first comic."],
+  ["Marvel","What bit Peter Parker and gave him his powers?","A spider",["A bat","A snake","An ant"],"He lives with his Aunt May."],
   ["Marvel","How many Infinity Stones are there?","Six",["Five","Seven","Four"],"Space, Mind, Reality, Power, Time and Soul."],
-  ["Marvel","What do the Avengers eat after the battle in the 2012 film?","Shawarma",["Pizza","Burgers","Doughnuts"],"It's the very last scene, after the credits."],
-  ["Marvel","Who is the voice of Groot in the Guardians of the Galaxy films?","Vin Diesel",["Bradley Cooper","Dwayne Johnson","Dave Bautista"],"Bradley Cooper voices Rocket."],
-  ["Marvel","What is the name of Peter Parker's aunt?","May",["Jane","Peggy","Gwen"],"Marisa Tomei plays her in the Tom Holland films."],
+  ["Marvel","Which Guardian of the Galaxy is a talking tree?","Groot",["Rocket","Drax","Ant-Man"],"Vin Diesel does the voice."],
 
-  ["Maths","What is 8 + 2 × 5?","18",["50","20","26"],"Multiply first, then add."],
-  ["Maths","What comes next: 1, 1, 2, 3, 5, 8, 13…?","21",["18","20","26"],"It's the Fibonacci sequence: add the last two numbers."],
-  ["Maths","A £40 jumper is 25% off, then another 10% off the sale price. What do you pay?","£27",["£26","£14","£30"],"£40 drops to £30, then 10% of £30 comes off."],
-  ["Maths","What is a score plus a dozen?","32",["22","24","42"],"A score is 20 and a dozen is 12."],
-  ["Maths","What do the angles inside a hexagon add up to?","720°",["360°","540°","600°"],"It splits into four triangles of 180° each."],
-  ["Maths","What is the only even prime number?","2",["0","4","6"],"Every other even number can be divided by 2."],
+  ["Maths","What is 7 × 8?","56",["54","48","64"],"Remember it as 5, 6, 7, 8: 56 = 7 × 8."],
+  ["Maths","What is half of 90?","45",["40","50","35"],"And half of that is 22.5."],
+  ["Maths","How many sides does a hexagon have?","Six",["Five","Seven","Eight"],"Honeycomb is made of hexagons."],
+  ["Maths","What comes next: 2, 4, 8, 16…?","32",["18","24","20"],"Each number is double the last."],
+  ["Maths","A £40 jumper is half price. What do you pay?","£20",["£10","£25","£30"],"Bargain."],
+  ["Maths","How many minutes are there in two and a half hours?","150",["120","180","250"],"That's 60 + 60 + 30."],
 
   ["Fashion","Which designer is famous for shoes with bright red soles?","Christian Louboutin",["Jimmy Choo","Manolo Blahnik","Stella McCartney"],"The first pair was reportedly painted with red nail polish."],
-  ["Fashion","Which designer is credited with making the little black dress a classic?","Coco Chanel",["Christian Dior","Donatella Versace","Mary Quant"],"Vogue featured her simple black design in 1926."],
-  ["Fashion","Denim is named after which French city?","Nîmes",["Nice","Nantes","Lyon"],"It comes from \u201cde Nîmes\u201d, meaning \u201cfrom Nîmes\u201d."],
-  ["Fashion","What are espadrilles?","Shoes",["Hats","Trousers","Sunglasses"],"They traditionally have a sole made of rope."],
-  ["Fashion","Vivienne Westwood helped shape the look of which movement?","Punk",["Disco","Grunge","Mod"],"Her shop was on the King's Road in London."],
-  ["Fashion","In which city was Prada founded?","Milan",["Rome","Florence","Paris"],"It opened as a leather goods shop in 1913."],
+  ["Fashion","Which brand's logo is a big tick, or \u201cswoosh\u201d?","Nike",["Adidas","Puma","Reebok"],"Nike is named after the Greek goddess of victory."],
+  ["Fashion","What are Levi's best known for?","Jeans",["Handbags","Watches","Trainers"],"The company was founded in 1853."],
+  ["Fashion","Which brand is famous for its check-pattern trench coats?","Burberry",["Gucci","Prada","Chanel"],"The check began as a coat lining."],
+  ["Fashion","Where on your body would you wear a beret?","Head",["Feet","Hands","Neck"],"It's strongly linked with France."],
+  ["Fashion","Which country do Gucci, Prada and Versace come from?","Italy",["France","Spain","USA"],"Milan hosts one of the big four fashion weeks."],
 
-  ["Movies","In Home Alone, which city are the McCallisters flying to without Kevin?","Paris",["London","Rome","Miami"],"Florida is where they mean to go in the sequel."],
-  ["Movies","What was the first film not in English to win the Best Picture Oscar?","Parasite",["Roma","Amélie","Life Is Beautiful"],"The South Korean film won in 2020."],
-  ["Movies","Who directed Jaws?","Steven Spielberg",["George Lucas","Ridley Scott","Martin Scorsese"],"The mechanical shark kept breaking, so you rarely see it."],
+  ["Movies","In Home Alone, what is the name of the boy left behind?","Kevin",["Buzz","Harry","Marv"],"His family are flying to Paris without him."],
+  ["Movies","What kind of animal is Shrek's best friend?","Donkey",["Horse","Dog","Pig"],"Eddie Murphy does the voice."],
+  ["Movies","What is the name of the cowboy in Toy Story?","Woody",["Buzz","Andy","Rex"],"Tom Hanks does the voice."],
+  ["Movies","What sort of animal is Jaws?","Shark",["Crocodile","Whale","Piranha"],"The mechanical shark kept breaking, so you rarely see it."],
+  ["Movies","Which spy uses the code number 007?","James Bond",["Jason Bourne","Ethan Hunt","Austin Powers"],"Ian Fleming wrote the original books."],
   ["Movies","Which colour pill does Neo take in The Matrix?","Red",["Blue","Green","White"],"The blue one would have sent him back to normal life."],
-  ["Movies","Who played the Joker in The Dark Knight?","Heath Ledger",["Joaquin Phoenix","Jared Leto","Jack Nicholson"],"He won an Oscar for the role after his death."],
-  ["Movies","What is the name of the boy who owns the toys in Toy Story?","Andy",["Sid","Bonnie","Al"],"Sid is the toy-wrecking boy next door."],
 
   ["Music","Which song won ABBA the Eurovision Song Contest in 1974?","Waterloo",["Mamma Mia","Fernando","Dancing Queen"],"The contest was held in Brighton that year."],
-  ["Music","Whose stage alter ego was Ziggy Stardust?","David Bowie",["Elton John","Freddie Mercury","Marc Bolan"],"Ziggy was \u201cretired\u201d on stage in London in 1973."],
-  ["Music","Which Beatle was born Richard Starkey?","Ringo Starr",["Paul McCartney","George Harrison","John Lennon"],"His nickname came from the rings he wore."],
-  ["Music","What is the title of Adele's first album?","19",["21","25","30"],"She named her early albums after her age."],
-  ["Music","How many strings does a standard violin have?","Four",["Five","Six","Three"],"They are tuned to G, D, A and E."],
-  ["Music","Who released the albums Folklore and 1989?","Taylor Swift",["Lorde","Lana Del Rey","Katy Perry"],"She was born in 1989."],
+  ["Music","Which band recorded Bohemian Rhapsody?","Queen",["The Beatles","The Rolling Stones","Oasis"],"It lasts nearly six minutes."],
+  ["Music","Which band were John, Paul, George and Ringo in?","The Beatles",["The Who","The Kinks","The Beach Boys"],"They came from Liverpool."],
+  ["Music","Who was known as the King of Pop?","Michael Jackson",["Elvis Presley","Prince","George Michael"],"Elvis was the King of Rock and Roll."],
+  ["Music","Who sang Shake It Off?","Taylor Swift",["Katy Perry","Ariana Grande","Adele"],"It's from her album 1989, named after her birth year."],
+  ["Music","How many Spice Girls were there in the original hit line-up?","Five",["Four","Six","Three"],"Scary, Sporty, Baby, Ginger and Posh."],
 
-  ["Food and drink","Which spirit goes in a mojito?","Rum",["Gin","Vodka","Tequila"],"With lime, mint, sugar and soda water."],
-  ["Food and drink","What is the main ingredient of hummus?","Chickpeas",["Lentils","Butter beans","Aubergine"],"Hummus is the Arabic word for chickpeas."],
-  ["Food and drink","Which part of Spain does paella come from?","Valencia",["Galicia","Andalusia","Catalonia"],"The dish is named after the wide pan."],
-  ["Food and drink","Which spice comes from a crocus flower?","Saffron",["Turmeric","Paprika","Cardamom"],"It is picked by hand, so it costs a fortune."],
-  ["Food and drink","How much wine is in a magnum?","1.5 litres",["1 litre","2 litres","3 litres"],"That's the same as two normal bottles."],
-  ["Food and drink","Which nut is used to make marzipan?","Almond",["Hazelnut","Walnut","Cashew"],"It's ground up and mixed with sugar."],
+  ["Food and drink","What is guacamole mainly made from?","Avocado",["Peas","Cucumber","Lime"],"An avocado is technically a fruit."],
+  ["Food and drink","Which country does sushi come from?","Japan",["China","Thailand","South Korea"],"\u201cSushi\u201d refers to the vinegared rice, not the fish."],
+  ["Food and drink","Which fruit is dried to make raisins?","Grapes",["Plums","Figs","Cherries"],"Dried plums are prunes."],
+  ["Food and drink","Which spirit goes in a mojito?","Rum",["Gin","Vodka","Whisky"],"With lime, mint, sugar and soda water."],
+  ["Food and drink","What is hummus mainly made from?","Chickpeas",["Lentils","Potatoes","Aubergine"],"Hummus is the Arabic word for chickpeas."],
+  ["Food and drink","Which pizza is topped with just tomato, mozzarella and basil?","Margherita",["Hawaiian","Pepperoni","Quattro Formaggi"],"The colours match the Italian flag."],
 
   ["Sport and TV","What is the highest score with three darts?","180",["150","170","200"],"That's three treble 20s."],
-  ["Sport and TV","How many points is the black ball worth in snooker?","Seven",["Five","Six","Eight"],"Pink is six and blue is five."],
-  ["Sport and TV","What is the name of the coffee shop in Friends?","Central Perk",["Café Nervosa","The Grind","Monk's Café"],"Café Nervosa is from Frasier and Monk's is from Seinfeld."],
-  ["Sport and TV","Which of these is not a colour in the Olympic rings?","Orange",["Black","Green","Blue"],"The five are blue, yellow, black, green and red."],
-  ["Sport and TV","How many players start for one team in rugby union?","15",["11","13","16"],"Rugby league has 13."],
-  ["Sport and TV","In Doctor Who, what does the TARDIS look like from outside?","A police box",["A phone box","A wardrobe","A lift"],"Its disguise system got stuck in the 1960s."]
+  ["Sport and TV","How many players does a football team have on the pitch?","11",["10","12","15"],"Rugby union has 15."],
+  ["Sport and TV","What is the name of the coffee shop in Friends?","Central Perk",["Café Nervosa","The Queen Vic","Monk's Café"],"The Queen Vic is the pub in EastEnders."],
+  ["Sport and TV","What colour are the Simpsons?","Yellow",["Orange","Green","Blue"],"They live in Springfield."],
+  ["Sport and TV","Which sport is played at Wimbledon?","Tennis",["Golf","Cricket","Rowing"],"Strawberries and cream are the traditional snack."],
+  ["Sport and TV","In Doctor Who, what does the TARDIS look like from outside?","A police box",["A post box","A wardrobe","A lift"],"Its disguise system got stuck in the 1960s."]
 ];
 </script>
 <script>
@@ -2494,6 +2517,7 @@ const rnd = (n, abc) => Array.from(crypto.getRandomValues(new Uint32Array(n)), x
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const now = () => performance.now();
 const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const emo = e => e ? `<span class="emo">${esc(e)}</span>` : '';
 const fmt = n => Number(n).toLocaleString('en-GB');
 const awake = async () => { try { await navigator.wakeLock.request('screen'); } catch {} };
 
@@ -2626,7 +2650,7 @@ function play(code, name, av) {
     if (S.ph === 'lobby') { app.innerHTML = head(p) + `<main class="ph mid">${avatar(p[1], 130)}<h1>You're in!</h1><p>Look for ${esc(p[0])} on the big screen. The quiz starts soon.</p></main>`; }
     if (S.ph === 'ready') { pick = null; app.innerHTML = head(p) + `<main class="ph mid"><span class="cat">${esc(S.cat)}</span><h1>Question ${S.qi + 1}</h1><p>Get ready. Faster answers score more.</p></main>`; }
     if (S.ph === 'ask') { shown = now(); dead = shown + S.left; if (pick !== null) return locked();
-      app.innerHTML = head(p) + `<main class="ph"><div class="time"><i id="tb"></i></div><h2 class="ql">${esc(S.q)}</h2><div class="ans">${S.opts.map((o, i) => `<button class="an k${i}" data-i="${i}">${icon(i)}${esc(o)}</button>`).join('')}</div></main>`;
+      app.innerHTML = head(p) + `<main class="ph"><div class="time"><i id="tb"></i></div><h2 class="ql">${emo(S.e)}${esc(S.q)}</h2><div class="ans">${S.opts.map((o, i) => `<button class="an k${i}" data-i="${i}">${icon(i)}${esc(o)}</button>`).join('')}</div></main>`;
       const spent = S.tot - S.left;
       app.querySelectorAll('.an').forEach(b => b.onclick = () => { if (pick !== null) return; pick = { q: S.qi, c: +b.dataset.i, ms: Math.round(spent + now() - shown) }; try { navigator.vibrate(30); } catch {} push(); locked(); }); }
     if (S.ph === 'reveal') app.innerHTML = head(p) + `<main class="ph mid"><h1>${p[5] ? 'Correct!' : p[6] < 0 ? "Time's up" : 'Not this time'}</h1>${p[5] ? `<div class="pts">+${fmt(p[4])}</div>` : `<p>The answer was <b>${esc(S.opts[S.c])}</b>.</p>`}<p>You're <b>${nth(p[3])}</b> of ${Object.keys(S.p).length}.</p></main>`;
@@ -2666,7 +2690,7 @@ function host(saved) {
     let r = 0, prev = null; order().forEach(([id, x], i) => { if (x.score !== prev) { r = i + 1; prev = x.score; } x.rank = r;
       p[id] = [x.name, x.av, x.score, r, show ? x.gain : 0, show && x.a && x.a.c === q.c ? 1 : 0, show && x.a ? x.a.c : -1, show ? x.was : 0]; });
     G.n++;
-    send('down', { s: G.s, n: G.n, at: Date.now(), ph: G.ph, qi: G.qi, qn: G.list.length, cat: q.cat, q: G.ph === 'lobby' || G.ph === 'ready' ? '' : q.q, opts: G.ph === 'ask' || show ? q.opts : [],
+    send('down', { s: G.s, n: G.n, at: Date.now(), ph: G.ph, qi: G.qi, qn: G.list.length, cat: q.cat, q: G.ph === 'lobby' || G.ph === 'ready' ? '' : q.q, e: G.ph === 'ask' || show ? q.e || '' : '', opts: G.ph === 'ask' || show ? q.opts : [],
       left: Math.round(left()), tot: G.sec * 1000, done: G.ph === 'ask' ? Object.keys(G.P).filter(i => G.P[i].a) : [], c: show ? q.c : -1, p, out: G.out });
   }
   function hear(m) {
@@ -2688,11 +2712,13 @@ function host(saved) {
   const go = ph => { G.ph = ph; sure = 0; draw(); cast(); save(); };
 
   function start() {
-    let used = store.get('used') || []; const by = {}; if (QUESTIONS.length - used.length < G.len) used = [];
+    let used = store.get('used2') || []; const by = {}; if (QUESTIONS.length - used.length < G.len) used = [];
     shuffle(QUESTIONS.map((q, i) => i).filter(i => !used.includes(i))).forEach(i => (by[QUESTIONS[i][0]] ??= []).push(i));
-    const pickd = []; while (pickd.length < G.len) for (const c of shuffle(Object.keys(by))) if (by[c].length && pickd.length < G.len) pickd.push(by[c].pop());
-    store.set('used', [...used, ...pickd]);
-    G.list = pickd.map(i => { const [cat, q, a, w, fact] = QUESTIONS[i], opts = shuffle([a, ...w]); return { cat, q, opts, c: opts.indexOf(a), fact }; });
+    // Every third question is an emoji one, so even a short game gets some.
+    const mix = () => { const all = shuffle(Object.keys(by)), em = all.filter(c => c.startsWith('Emoji')), out = []; all.filter(c => !c.startsWith('Emoji')).forEach((c, i) => { out.push(c); if (i % 2 && em.length) out.push(em.pop()); }); return [...out, ...em]; };
+    const pickd = []; while (pickd.length < G.len) for (const c of mix()) if (by[c].length && pickd.length < G.len) pickd.push(by[c].pop());
+    store.set('used2', [...used, ...pickd]);
+    G.list = pickd.map(i => { const [cat, q, a, w, fact, e = ''] = QUESTIONS[i], opts = shuffle([a, ...w]); return { cat, q, e, opts, c: opts.indexOf(a), fact }; });
     Object.values(G.P).forEach(p => Object.assign(p, { score: 0, t: 0, gain: 0, a: null, was: 0 })); G.qi = -1; nextQ();
   }
   function nextQ() { G.qi++; const o = order(); o.forEach(([, p], i) => { p.was = G.qi ? i + 1 : 0; p.a = null; p.gain = 0; }); readyAt = now(); tune(392, 494); go('ready'); }
@@ -2719,16 +2745,16 @@ function host(saved) {
       const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
       app.innerHTML = `<main class="stage"><div class="lobby"><div class="mat">${qr.createSvgTag({ scalable: true, margin: 1 })}<p>Scan to join, or open</p><p class="u">${esc(url.replace(/^https?:\/\//, '').replace(/#.*/, ''))}</p><p>and type</p><div class="c">${G.code}</div></div>
         <div class="col"><h1 style="font-size:clamp(34px,4.6vw,60px)">Div's Birthday Quiz</h1>
-        <div class="opts"><label>Questions<select id="ln">${[5, 10, 15, 20, 30, 48].map(n => `<option ${n === G.len ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label>Seconds to answer<select id="sc">${[10, 15, 20, 30].map(n => `<option ${n === G.sec ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+        <div class="opts"><label>Questions<select id="ln">${[5, 10, 15, 20, 30, 40, 60].map(n => `<option ${n === G.len ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label>Seconds to answer<select id="sc">${[10, 15, 20, 30].map(n => `<option ${n === G.sec ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
         <button class="go" id="nx">Start quiz</button><button class="quiet" id="bt">Add test players</button><button class="quiet" id="mu"></button></div>
         <h2 id="ct" style="font-size:26px"></h2><div class="crowd" id="cr"></div></div></div></main>`;
       $('#ln').onchange = e => { G.len = +e.target.value; store.set('len', G.len); }; $('#sc').onchange = e => { G.sec = +e.target.value; store.set('sec', G.sec); };
       $('#bt').onclick = () => { const N = ['Dave', 'Priya', 'Quizzy Rascal', 'Nan', 'Big Kev', 'Aisha', 'Les Quizerables', 'Tom', 'Mei', 'Agatha Quiztie'].filter(n => !Object.values(G.P).some(p => p.name === n)); N.slice(0, 5).forEach(n => add('bot' + rnd(6, 'abcdefghijk'), n, Math.floor(Math.random() * 512), true)); cast(); };
       crowd();
     }
-    if (G.ph === 'ready') app.innerHTML = bar() + `<main class="stage"><span class="cat">${esc(q.cat)}</span><h1 class="q">${esc(q.q)}</h1><div class="time"><i id="tb"></i></div></main>`;
-    if (G.ph === 'ask') { app.innerHTML = bar() + `<main class="stage"><h1 class="q">${esc(q.q)}</h1><div class="meta"><span class="slab" id="tn"></span><span id="ac"></span></div><div class="time"><i id="tb"></i></div>${answers()}</main>`; count(); }
-    if (G.ph === 'reveal') app.innerHTML = bar() + `<main class="stage"><h1 class="q">${esc(q.q)}</h1><p class="fact">${esc(q.fact)}</p>${answers(1)}</main>`;
+    if (G.ph === 'ready') app.innerHTML = bar() + `<main class="stage"><span class="cat">${esc(q.cat)}</span><h1 class="q">${emo(q.e)}${esc(q.q)}</h1><div class="time"><i id="tb"></i></div></main>`;
+    if (G.ph === 'ask') { app.innerHTML = bar() + `<main class="stage"><h1 class="q">${emo(q.e)}${esc(q.q)}</h1><div class="meta"><span class="slab" id="tn"></span><span id="ac"></span></div><div class="time"><i id="tb"></i></div>${answers()}</main>`; count(); }
+    if (G.ph === 'reveal') app.innerHTML = bar() + `<main class="stage"><h1 class="q">${emo(q.e)}${esc(q.q)}</h1><p class="fact">${esc(q.fact)}</p>${answers(1)}</main>`;
     if (G.ph === 'board') { cast(); app.innerHTML = bar() + `<main class="stage" style="max-width:1000px"><h1 style="font-size:clamp(30px,4vw,48px)">Scoreboard</h1><ol class="board" id="bd"></ol></main>`; board($('#bd'), rows()); }
     if (G.ph === 'final') { cast(); const r = rows(); app.innerHTML = bar() + `<main class="stage">${podium(r)}<div class="opts" style="justify-content:center"><button class="go" id="ag">Play again, same players</button><button class="quiet" id="nw">New game</button></div><div class="list" style="max-width:1000px;width:100%;margin:0 auto"><ol class="board" id="bd"></ol></div></main>`;
       board($('#bd'), r.map(x => ({ ...x, was: 0, gain: 0 })));
