@@ -70,7 +70,7 @@ button{cursor:pointer;border:0;min-height:48px;border-radius:12px;touch-action:m
 .an{color:#fff;border-radius:16px;padding:14px 20px;display:flex;align-items:center;gap:16px;font-weight:800;font-size:clamp(19px,2.2vw,32px);line-height:1.15;min-height:clamp(70px,12vh,120px);text-align:left;position:relative;overflow-wrap:anywhere}
 .an svg{width:1.7em;height:1.7em;flex:none}
 .an .n{margin-left:auto;font-family:var(--slab);font-weight:400}
-.k0{background:var(--a)}.k1{background:var(--b)}.k2{background:var(--c)}.k3{background:var(--d)}
+.k0{background:var(--a)}.k1{background:var(--b)}.k2{background:var(--c)}.k3{background:var(--d)}.kn{background:#fff;color:var(--ink)}.kn.yes{background:var(--gold)}
 .an.no{opacity:.38}.an.yes{outline:6px solid var(--gold);outline-offset:-2px}
 .fact{text-align:center;font-size:clamp(18px,1.8vw,24px);color:var(--soft)}
 .emo{display:block;font:400 2.1em/1.25 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;letter-spacing:.08em}
@@ -2667,7 +2667,7 @@ function play(code, name, av) {
     if (S.ph === 'round') app.innerHTML = head(p) + `<main class="ph mid"><span class="cat">Next section</span><h1>${esc(S.cat)}</h1><p>${S.v ? 'Vote for a friend. No points, no right answers.' : 'Starting soon.'}</p></main>`;
     if (S.ph === 'ready') { pick = null; app.innerHTML = head(p) + `<main class="ph mid"><span class="cat">${esc(S.cat)}</span><h1>${esc(S.num.replace(/ of.*/, ''))}</h1><p>${S.v ? 'No points and no timer. Take your time.' : 'Get ready. Faster answers score more.'}</p></main>`; }
     if (S.ph === 'ask') { shown = now(); dead = shown + S.left; if (pick !== null) return locked();
-      app.innerHTML = head(p) + `<main class="ph">${S.v ? '' : '<div class="time"><i id="tb"></i></div>'}<h2 class="ql">${emo(S.e)}${esc(S.q)}</h2><div class="ans ${S.v ? 'many' : ''}">${S.opts.map((o, i) => `<button class="an k${i % 4}" data-i="${i}">${S.v ? '' : icon(i)}${esc(o)}</button>`).join('')}</div></main>`;
+      app.innerHTML = head(p) + `<main class="ph">${S.v ? '' : '<div class="time"><i id="tb"></i></div>'}<h2 class="ql">${emo(S.e)}${esc(S.q)}</h2><div class="ans ${S.v ? 'many' : ''}">${S.opts.map((o, i) => `<button class="an ${S.v ? 'kn' : 'k' + i}" data-i="${i}">${S.v ? '' : icon(i)}${esc(o)}</button>`).join('')}</div></main>`;
       const spent = S.tot - S.left;
       app.querySelectorAll('.an').forEach(b => b.onclick = () => { if (pick !== null) return; pick = { q: S.qi, c: +b.dataset.i, ms: Math.round(spent + now() - shown) }; try { navigator.vibrate(30); } catch {} push(); locked(); }); }
     if (S.ph === 'insights') app.innerHTML = head(p) + `<main class="ph"><h1 style="font-size:32px;text-align:center">The verdicts</h1>${verdicts(S.res)}</main>`;
@@ -2679,7 +2679,7 @@ function play(code, name, av) {
       if (S.ph === 'final' && p[3] <= 3) confetti(); }
     scrollTo(0, 0);
   }
-  const locked = () => { app.innerHTML = head(S.p[me]) + `<main class="ph mid">${pick && pick.c >= 0 ? `<div class="an k${pick.c % 4}">${S.v ? '' : icon(pick.c)}${esc(S.opts[pick.c])}</div>` : ''}<h1>${S.v ? 'Voted' : 'Locked in'}</h1><p>Waiting for everyone else.</p></main>`; };
+  const locked = () => { app.innerHTML = head(S.p[me]) + `<main class="ph mid">${pick && pick.c >= 0 ? `<div class="an ${S.v ? 'kn' : 'k' + pick.c}">${S.v ? '' : icon(pick.c)}${esc(S.opts[pick.c])}</div>` : ''}<h1>${S.v ? 'Voted' : 'Locked in'}</h1><p>Waiting for everyone else.</p></main>`; };
   const push = () => pick && pick.c >= 0 && send('up', { t: 'a', id: me, ...pick });
   const iv = setInterval(() => {
     if (S && S.ph === 'ask') { const b = $('#tb'); if (b) b.style.transform = `scaleX(${Math.max(0, (dead - now()) / S.tot)})`;
@@ -2771,7 +2771,7 @@ function host(saved) {
   const NEXT = { insights: 'Show the quiz winner', round: 'Start this section', ready: 'Show answers now', ask: 'End question', reveal: 'Next: scoreboard', board: 'Next question' };
   const bar = () => `<header class="bar"><b>${G.ph === 'final' ? 'Quiz winner' : G.ph === 'insights' ? 'The verdicts' : G.ph === 'round' ? `Section ${cats().indexOf(Q().cat) + 1} of ${cats().length}` : num()}</b><span>Join with code <b>${G.code}</b></span><span class="sp"></span><button class="quiet" id="mu"></button>${G.ph === 'final' || G.ph === 'insights' ? '' : `<button class="quiet" id="qt">End quiz</button>`}${NEXT[G.ph] ? `<button class="go" id="nx">${label()}</button>` : ''}</header>`;
   const answers = show => { const n = tally(), w = wins(), v = Q().vote;
-    return `<div class="ans ${v ? 'many' : ''}">${Q().opts.map((o, i) => `<div class="an k${i % 4} ${show ? (w.includes(i) ? 'yes' : 'no') : ''}">${v ? '' : icon(i)}<span>${esc(o)}</span>${show ? `<span class="n">${n[i]}</span>` : ''}</div>`).join('')}</div>`; };
+    return `<div class="ans ${v ? 'many' : ''}">${Q().opts.map((o, i) => `<div class="an ${v ? 'kn' : 'k' + i} ${show ? (w.includes(i) ? 'yes' : 'no') : ''}">${v ? '' : icon(i)}<span>${esc(o)}</span>${show ? `<span class="n">${n[i]}</span>` : ''}</div>`).join('')}</div>`; };
   function draw() {
     const q = Q(); app.className = '';
     if (G.ph === 'lobby') {
