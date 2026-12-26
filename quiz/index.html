@@ -2665,9 +2665,9 @@ function play(code, name, av) {
     app.className = S.ph === 'reveal' && !S.v ? (p[5] ? 'good' : 'bad') : '';
     if (S.ph === 'lobby') { app.innerHTML = head(p) + `<main class="ph mid">${avatar(p[1], 130)}<h1>You're in!</h1><p>Look for ${esc(p[0])} on the big screen. The quiz starts soon.</p></main>`; }
     if (S.ph === 'round') app.innerHTML = head(p) + `<main class="ph mid"><span class="cat">Next section</span><h1>${esc(S.cat)}</h1><p>${S.v ? 'Vote for a friend. No points, no right answers.' : 'Starting soon.'}</p></main>`;
-    if (S.ph === 'ready') { pick = null; app.innerHTML = head(p) + `<main class="ph mid"><span class="cat">${esc(S.cat)}</span><h1>${esc(S.num.replace(/ of.*/, ''))}</h1><p>${S.v ? 'No points, just vote.' : 'Get ready. Faster answers score more.'}</p></main>`; }
+    if (S.ph === 'ready') { pick = null; app.innerHTML = head(p) + `<main class="ph mid"><span class="cat">${esc(S.cat)}</span><h1>${esc(S.num.replace(/ of.*/, ''))}</h1><p>${S.v ? 'No points and no timer. Take your time.' : 'Get ready. Faster answers score more.'}</p></main>`; }
     if (S.ph === 'ask') { shown = now(); dead = shown + S.left; if (pick !== null) return locked();
-      app.innerHTML = head(p) + `<main class="ph"><div class="time"><i id="tb"></i></div><h2 class="ql">${emo(S.e)}${esc(S.q)}</h2><div class="ans ${S.v ? 'many' : ''}">${S.opts.map((o, i) => `<button class="an k${i % 4}" data-i="${i}">${S.v ? '' : icon(i)}${esc(o)}</button>`).join('')}</div></main>`;
+      app.innerHTML = head(p) + `<main class="ph">${S.v ? '' : '<div class="time"><i id="tb"></i></div>'}<h2 class="ql">${emo(S.e)}${esc(S.q)}</h2><div class="ans ${S.v ? 'many' : ''}">${S.opts.map((o, i) => `<button class="an k${i % 4}" data-i="${i}">${S.v ? '' : icon(i)}${esc(o)}</button>`).join('')}</div></main>`;
       const spent = S.tot - S.left;
       app.querySelectorAll('.an').forEach(b => b.onclick = () => { if (pick !== null) return; pick = { q: S.qi, c: +b.dataset.i, ms: Math.round(spent + now() - shown) }; try { navigator.vibrate(30); } catch {} push(); locked(); }); }
     if (S.ph === 'insights') app.innerHTML = head(p) + `<main class="ph"><h1 style="font-size:32px;text-align:center">The verdicts</h1>${verdicts(S.res)}</main>`;
@@ -2679,7 +2679,7 @@ function play(code, name, av) {
       if (S.ph === 'final' && p[3] <= 3) confetti(); }
     scrollTo(0, 0);
   }
-  const locked = () => { app.innerHTML = head(S.p[me]) + `<main class="ph mid">${pick && pick.c >= 0 ? `<div class="an k${pick.c % 4}">${S.v ? '' : icon(pick.c)}${esc(S.opts[pick.c])}</div>` : ''}<h1>Locked in</h1><p>Waiting for everyone else.</p></main>`; };
+  const locked = () => { app.innerHTML = head(S.p[me]) + `<main class="ph mid">${pick && pick.c >= 0 ? `<div class="an k${pick.c % 4}">${S.v ? '' : icon(pick.c)}${esc(S.opts[pick.c])}</div>` : ''}<h1>${S.v ? 'Voted' : 'Locked in'}</h1><p>Waiting for everyone else.</p></main>`; };
   const push = () => pick && pick.c >= 0 && send('up', { t: 'a', id: me, ...pick });
   const iv = setInterval(() => {
     if (S && S.ph === 'ask') { const b = $('#tb'); if (b) b.style.transform = `scaleX(${Math.max(0, (dead - now()) / S.tot)})`;
@@ -2724,7 +2724,7 @@ function host(saved) {
       dirty ||= now(); }
     if (m.t === 'a' && G.P[id]) answer(id, m);
   }
-  function add(id, name, av, bot) { G.P[id] = { name, av, score: 0, t: 0, gain: 0, a: null, was: 0, bot }; if (G.ph === 'lobby') { crowd(); beep(520 + Math.random() * 300); } save(); }
+  function add(id, name, av, bot) { G.P[id] = { name, av, score: 0, t: 0, gain: 0, a: null, was: 0, bot }; if (G.ph === 'lobby') { crowd(); beep(520 + Math.random() * 300); } count(); save(); }
   function answer(id, m) {
     const p = G.P[id]; dirty ||= now(); if (G.ph !== 'ask' || p.a || m.q !== G.qi || !Number.isInteger(m.c) || m.c < 0 || m.c >= Q().opts.length) return;
     // The phone times itself, so a slow connection costs nothing; the presenter's clock limits what it can claim.
@@ -2744,17 +2744,22 @@ function host(saved) {
     if (!G.qi || Q().cat !== G.list[G.qi - 1].cat) go('round'); else ready(); }
   const ready = () => { readyAt = now(); go('ready'); };
   const cats = () => [...new Set(G.list.map(q => q.cat))];
-  function ask() { t0 = now(); tick = -1; Object.values(G.P).forEach(p => { if (p.bot) p.plan = [900 + Math.random() * Math.min(9000, G.sec * 700), !Q().vote && Math.random() < .6 ? Q().c : Math.floor(Math.random() ** 1.6 * Q().opts.length)]; }); go('ask'); }
+  function ask() { t0 = now(); tick = -1; skip = 0; Object.values(G.P).forEach(p => { if (p.bot) p.plan = [900 + Math.random() * Math.min(9000, G.sec * 700), !Q().vote && Math.random() < .6 ? Q().c : Math.floor(Math.random() ** 1.6 * Q().opts.length)]; }); go('ask'); }
   function reveal() {
     if (Q().vote) { G.res[G.qi - scored()] = tally(); tune(523, 659); return go('reveal'); }
     const c = Q().c; Object.values(G.P).forEach(p => { p.gain = p.a && p.a.c === c ? Math.round(1000 - 500 * Math.min(1, p.a.ms / (G.sec * 1000))) : 0; p.score += p.gain; p.t += p.a ? p.a.ms : G.sec * 1000; });
     tune(523, 659, 784); go('reveal');
   }
-  function next() {
+  let skip = 0;
+  const waiting = () => Object.values(G.P).filter(p => !p.a);
+  function next(e) {
     if (G.ph === 'lobby') { if (Object.keys(G.P).length) start(); }
     else if (G.ph === 'round') ready();
     else if (G.ph === 'ready') ask();
-    else if (G.ph === 'ask') reveal();
+    else if (G.ph === 'ask') {
+      // Votes have no timer and wait for everyone. A second click is the way out if somebody has left.
+      if (Q().vote && waiting().length && !(e && e.type === 'click' && skip)) { if (e && e.type === 'click') { skip = 1; count(); setTimeout(() => { skip = 0; count(); }, 4000); } return; }
+      reveal(); }
     else if (G.ph === 'reveal') { const nx = G.list[G.qi + 1]; if (Q().vote) nx ? nextQ() : go('insights'); else if (!nx) go('final'); else if (nx.vote) nextQ(); else go('board'); }
     else if (G.ph === 'insights') go('final');
     else if (G.ph === 'board') nextQ();
@@ -2780,9 +2785,9 @@ function host(saved) {
       $('#bt').onclick = () => { const N = ['Dave', 'Priya', 'Quizzy Rascal', 'Nan', 'Big Kev', 'Aisha', 'Les Quizerables', 'Tom', 'Mei', 'Agatha Quiztie'].filter(n => !Object.values(G.P).some(p => p.name === n)); N.slice(0, 5).forEach(n => add('bot' + rnd(6, 'abcdefghijk'), n, Math.floor(Math.random() * 512), true)); cast(); };
       crowd();
     }
-    if (G.ph === 'round') app.innerHTML = bar() + `<main class="stage" style="justify-content:center;text-align:center"><span class="cat">Section ${cats().indexOf(q.cat) + 1}</span><h1 style="font-size:clamp(40px,7vw,100px)">${esc(q.cat)}</h1><p class="fact">${G.list.filter(x => x.cat === q.cat).length} ${q.vote ? 'votes. No points and no right answers. The quiz winner is revealed at the end.' : 'questions'}</p></main>`;
+    if (G.ph === 'round') app.innerHTML = bar() + `<main class="stage" style="justify-content:center;text-align:center"><span class="cat">Section ${cats().indexOf(q.cat) + 1}</span><h1 style="font-size:clamp(40px,7vw,100px)">${esc(q.cat)}</h1><p class="fact">${G.list.filter(x => x.cat === q.cat).length} ${q.vote ? 'votes. No timer, no points, no right answers. The quiz winner is revealed at the end.' : 'questions'}</p></main>`;
     if (G.ph === 'ready') app.innerHTML = bar() + `<main class="stage"><span class="cat">${esc(q.cat)}</span><h1 class="q">${emo(q.e)}${esc(q.q)}</h1><div class="time"><i id="tb"></i></div></main>`;
-    if (G.ph === 'ask') { app.innerHTML = bar() + `<main class="stage"><h1 class="q">${emo(q.e)}${esc(q.q)}</h1><div class="meta"><span class="slab" id="tn"></span><span id="ac"></span></div><div class="time"><i id="tb"></i></div>${answers()}</main>`; count(); }
+    if (G.ph === 'ask') { app.innerHTML = bar() + `<main class="stage"><h1 class="q">${emo(q.e)}${esc(q.q)}</h1><div class="meta">${q.vote ? '<span id="wt"></span>' : '<span class="slab" id="tn"></span>'}<span id="ac"></span></div>${q.vote ? '' : '<div class="time"><i id="tb"></i></div>'}${answers()}</main>`; count(); }
     if (G.ph === 'reveal') app.innerHTML = bar() + `<main class="stage"><h1 class="q">${emo(q.e)}${esc(q.q)}</h1><p class="fact">${esc(q.vote ? said(tally()) : q.fact)}</p>${answers(1)}</main>`;
     if (G.ph === 'board') { cast(); app.innerHTML = bar() + `<main class="stage" style="max-width:1000px"><h1 style="font-size:clamp(30px,4vw,48px)">Scoreboard</h1><ol class="board" id="bd"></ol></main>`; board($('#bd'), rows()); }
     if (G.ph === 'insights') app.innerHTML = bar() + `<main class="stage">${verdicts(G.res)}</main>`;
@@ -2799,16 +2804,20 @@ function host(saved) {
   function crowd() { const c = $('#cr'); if (!c) return; const e = Object.entries(G.P); $('#ct').textContent = e.length ? e.length + (e.length === 1 ? ' player in' : ' players in') : 'Waiting for the first player';
     c.innerHTML = e.map(([id, p]) => `<button data-id="${id}" title="Remove ${esc(p.name)}">${avatar(p.av, 36)}${esc(p.name)}</button>`).join(''); $('#nx').disabled = !e.length;
     c.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; if (!b.dataset.x) { b.dataset.x = 1; b.lastChild.textContent = 'Remove?'; setTimeout(crowd, 2500); return; } G.out.push(b.dataset.id); delete G.P[b.dataset.id]; crowd(); cast(); save(); }; }
-  function count() { const el = $('#ac'); if (el) { const v = Object.values(G.P); el.textContent = `${v.filter(p => p.a).length} of ${v.length} answered`; } }
-  const keys = e => { if ((e.key === 'ArrowRight' || e.key === 'Enter' || e.key === ' ') && !e.repeat && G.ph !== 'lobby' && !/BUTTON|SELECT|INPUT/.test(document.activeElement.tagName)) { e.preventDefault(); next(); } };
+  function count() { const el = $('#ac'); if (!el || G.ph !== 'ask') return; const all = Object.keys(G.P).length, w = waiting();
+    el.textContent = `${all - w.length} of ${all} ${Q().vote ? 'voted' : 'answered'}`;
+    if (Q().vote) { $('#wt').textContent = !w.length ? 'Everyone has voted' : w.length > 8 ? `Waiting for ${w.length} people` : 'Waiting for ' + w.map(p => p.name).join(', ');
+      $('#nx').textContent = skip ? `Skip ${w.length} and end vote?` : w.length ? 'Waiting for votes' : 'End vote'; } }
+  const keys = e => { if ((e.key === 'ArrowRight' || e.key === 'Enter' || e.key === ' ') && !e.repeat && G.ph !== 'lobby' && !/BUTTON|SELECT|INPUT/.test(document.activeElement.tagName)) { e.preventDefault(); next(e); } };
   addEventListener('keydown', keys);
   let beat = 0, opened = now();
   const iv = setInterval(() => {
     const t = now();
     if (G.ph === 'ready') { const l = 1 - (t - readyAt) / 4000; if ($('#tb')) $('#tb').style.transform = `scaleX(${Math.max(0, l)})`; if (l <= 0) ask(); }
-    if (G.ph === 'ask') { const l = left(), s = Math.ceil(l / 1000); $('#tb').style.transform = `scaleX(${l / (G.sec * 1000)})`; if (s !== tick) { tick = s; $('#tn').textContent = s; if (s <= 5 && s > 0) beep(440, .08); }
+    if (G.ph === 'ask') { const l = left(), s = Math.ceil(l / 1000), timed = !Q().vote;
+      if (timed) { $('#tb').style.transform = `scaleX(${l / (G.sec * 1000)})`; if (s !== tick) { tick = s; $('#tn').textContent = s; if (s <= 5 && s > 0) beep(440, .08); } }
       for (const [id, p] of Object.entries(G.P)) if (p.bot && !p.a && p.plan && t - t0 > p.plan[0]) answer(id, { q: G.qi, c: p.plan[1], ms: p.plan[0] });
-      if (l <= 0 && t - t0 > G.sec * 1000 + 700) reveal(); }
+      if (timed && l <= 0 && t - t0 > G.sec * 1000 + 700) reveal(); }
     if ((dirty && t - dirty > 200) || t - beat > 2000) { beat = t; cast(); }
     net(!online() && t - opened > 6000 ? 'Not connected. Check your internet, this will keep trying.' : '');
   }, 60);
